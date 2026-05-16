@@ -1,0 +1,413 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Question...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            padding: 40px;
+            width: 100%;
+        }
+
+        .question {
+            font-size: 2.5rem;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 60px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            min-height: 120px;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        button {
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            white-space: nowrap;
+        }
+
+        .yes-btn {
+            background: #00d9ff;
+            color: #003344;
+            z-index: 20;
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 30px rgba(0, 217, 255, 0.4);
+        }
+
+        .no-btn {
+            background: #ff4757;
+            color: white;
+            position: fixed;
+            z-index: 30;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .no-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+            transform: scale(0.5);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal h2 {
+            font-size: 2rem;
+            color: #ff4757;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            font-size: 1.3rem;
+            color: #555;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .modal .emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .close-btn {
+            background: #ff4757;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            animation: rise 10s infinite ease-in;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Shake animation when trying to catch it */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px) rotate(-5deg); }
+            75% { transform: translateX(5px) rotate(5deg); }
+        }
+
+        .no-btn.shaking {
+            animation: shake 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <h1 class="question">Can I borrow some money? 💰</h1>
+        <div class="buttons">
+            <button class="yes-btn" onclick="showModal()">Yes</button>
+            <button class="no-btn" id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <span class="emoji">🎉😂🎉</span>
+            <h2>CONGRATULATIONS!</h2>
+            <p>You are about to lose money!<br>Thanks for being such a good friend! 😈</p>
+            <button class="close-btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        
+        const funnyMessages = [
+            "Stop! Don't touch me! 😱",
+            "Nope! Go to Yes! 👉",
+            "Too slow! 🏃‍♂️💨",
+            "You can't catch me! 😜",
+            "Just say Yes already! 😤",
+            "Nah nah nah boo boo! 🙈",
+            "Wrong button! Try Yes! ✅",
+            "I'm outta here! ✌️",
+            "Nice try! 😏",
+            "Yes is that way! ➡️",
+            "Don't even think about it! 🚫",
+            "Catch me if you can! 🏃",
+            "Nope nope nope! 🙅",
+            "Yes is your friend! 🤝",
+            "I'm too fast for you! ⚡"
+        ];
+
+        let lastMessageIndex = -1;
+        let dodgeCount = 0;
+
+        function getRandomMessage() {
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * funnyMessages.length);
+            } while (newIndex === lastMessageIndex);
+            lastMessageIndex = newIndex;
+            return funnyMessages[newIndex];
+        }
+
+        function dodgeButton() {
+            const rect = noBtn.getBoundingClientRect();
+            const btnWidth = rect.width;
+            const btnHeight = rect.height;
+            
+            // Keep within viewport with padding
+            const padding = 20;
+            const maxX = window.innerWidth - btnWidth - padding;
+            const maxY = window.innerHeight - btnHeight - padding;
+            
+            // Get current position
+            const currentX = parseFloat(noBtn.style.left) || rect.left;
+            const currentY = parseFloat(noBtn.style.top) || rect.top;
+            
+            // Generate new position - try to move at least 100px away
+            let newX, newY, attempts = 0;
+            do {
+                newX = Math.random() * (maxX - padding) + padding;
+                newY = Math.random() * (maxY - padding) + padding;
+                attempts++;
+            } while (
+                attempts < 10 && 
+                Math.abs(newX - currentX) < 100 && 
+                Math.abs(newY - currentY) < 100
+            );
+            
+            // Apply new position
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+            
+            // Change text to something funny
+            noBtn.textContent = getRandomMessage();
+            
+            // Add shake effect
+            noBtn.classList.add('shaking');
+            setTimeout(() => noBtn.classList.remove('shaking'), 200);
+            
+            dodgeCount++;
+            
+            // After 5 dodges, make it even more annoying
+            if (dodgeCount > 5) {
+                noBtn.style.fontSize = '1rem';
+                noBtn.style.padding = '12px 30px';
+            }
+        }
+
+        // Mouse dodge
+        document.addEventListener('mousemove', (e) => {
+            const rect = noBtn.getBoundingClientRect();
+            const btnCenterX = rect.left + rect.width / 2;
+            const btnCenterY = rect.top + rect.height / 2;
+            
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            
+            const distance = Math.sqrt(
+                Math.pow(mouseX - btnCenterX, 2) + 
+                Math.pow(mouseY - btnCenterY, 2)
+            );
+            
+            // If mouse gets within 120px, dodge!
+            if (distance < 120) {
+                dodgeButton();
+            }
+        });
+
+        // Touch dodge for mobile
+        document.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            const rect = noBtn.getBoundingClientRect();
+            const btnCenterX = rect.left + rect.width / 2;
+            const btnCenterY = rect.top + rect.height / 2;
+            
+            const distance = Math.sqrt(
+                Math.pow(touch.clientX - btnCenterX, 2) + 
+                Math.pow(touch.clientY - btnCenterY, 2)
+            );
+            
+            if (distance < 120) {
+                dodgeButton();
+            }
+        });
+
+        // Also dodge on click attempt
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dodgeButton();
+            noBtn.textContent = "HAHA! Missed me! 😝";
+        });
+
+        // If they somehow manage to hover it
+        noBtn.addEventListener('mouseenter', () => {
+            dodgeButton();
+        });
+
+        function showModal() {
+            modalOverlay.classList.add('active');
+            createConfetti();
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+        }
+
+        // Background particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 20; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Confetti effect for the win
+        function createConfetti() {
+            const colors = ['#ff4757', '#00d9ff', '#ffd700', '#ff6b9d', '#c7ecee'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-10px';
+                    confetti.style.width = '10px';
+                    confetti.style.height = '10px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = '50%';
+                    confetti.style.zIndex = '1001';
+                    confetti.style.pointerEvents = 'none';
+                    confetti.style.transition = 'all 2s ease-out';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.style.transform = `translateY(${window.innerHeight + 20}px) rotate(${Math.random() * 720}deg)`;
+                        confetti.style.opacity = '0';
+                    }, 50);
+                    
+                    setTimeout(() => confetti.remove(), 2000);
+                }, i * 30);
+            }
+        }
+
+        // Initial position
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = (window.innerWidth / 2 + 120) + 'px';
+        noBtn.style.top = (window.innerHeight / 2 + 20) + 'px';
+    </script>
+</body>
+</html>

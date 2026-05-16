@@ -1,3 +1,38 @@
+        const THEME_STORAGE_KEY = 'jayde-theme';
+
+        function applyTheme(theme) {
+            const root = document.documentElement;
+            const nextTheme = theme === 'light' ? 'light' : 'dark';
+            const themeLabel = nextTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+
+            root.setAttribute('data-theme', nextTheme);
+
+            document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+                button.setAttribute('aria-label', themeLabel);
+                button.setAttribute('title', themeLabel);
+                button.setAttribute('aria-pressed', String(nextTheme === 'light'));
+            });
+        }
+
+        function initializeTheme() {
+            const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+            applyTheme(storedTheme || 'dark');
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+            localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+            applyTheme(nextTheme);
+        }
+
+        initializeTheme();
+
+        document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+            button.addEventListener('click', toggleTheme);
+        });
+
         // Navbar scroll effect
         window.addEventListener('scroll', () => {
             const navbar = document.getElementById('navbar');
