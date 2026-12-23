@@ -619,7 +619,7 @@
             max-width: 1200px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 2rem;
         }
 
@@ -1065,6 +1065,10 @@
             align-items: center;
             gap: 1.2rem;
             transition: all 0.3s ease;
+        }
+
+        .cert-card-featured {
+            grid-column: 1 / -1;
         }
 
         .cert-card:hover {
